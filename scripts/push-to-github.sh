@@ -44,7 +44,7 @@ gh auth status >/dev/null 2>&1 \
 
 # ── Permission gate ────────────────────────────────────────
 read -rp "Create ${REPO_URL} and push? [y/N] " CONFIRM
-[[ "${CONFIRM,,}" == "y" ]] || { info "Aborted — nothing was pushed."; exit 0; }
+[[ "$(echo "$CONFIRM" | tr '[:upper:]' '[:lower:]')" == "y" ]] || { info "Aborted — nothing was pushed."; exit 0; }
 
 # ── Create GitHub repo ────────────────────────────────────
 info "Creating repo ${GITHUB_ORG}/${REPO_NAME}..."

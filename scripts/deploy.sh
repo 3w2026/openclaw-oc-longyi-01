@@ -220,8 +220,8 @@ if command -v gh >/dev/null 2>&1; then
   echo -e "${BOLD}Push codebase to GitHub?${RESET}"
   echo -e "  Repo: ${CYAN}https://github.com/3w2026/openclaw-${AGENT_NAME}${RESET}"
   read -rp "  Create repo and push? [y/N] " PUSH_CONFIRM
-  if [[ "${PUSH_CONFIRM,,}" == "y" ]]; then
-    bash scripts/push-to-github.sh
+  if [[ "$(echo "$PUSH_CONFIRM" | tr '[:upper:]' '[:lower:]')" == "y" ]]; then
+    bash "${SCRIPT_DIR}/push-to-github.sh"
   else
     info "Skipped. Run later: ${CYAN}./scripts/push-to-github.sh${RESET}"
   fi
