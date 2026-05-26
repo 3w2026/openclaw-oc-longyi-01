@@ -1,6 +1,13 @@
 ---
 name: openclaw-ec2-deploy
-description: Deploy OpenClaw personal AI assistant to a new AWS EC2 instance. Use whenever the user asks to "deploy openclaw on AWS", "install openclaw on EC2", "set up a new openclaw server", "provision openclaw on free tier", "launch openclaw on AWS", "new openclaw instance", or any similar phrasing involving deploying or installing OpenClaw on AWS/EC2. This skill manages the full lifecycle: provisioning a t4g.small free-tier arm64 instance in ap-southeast-2, installing OpenClaw via npm, configuring the gateway daemon, and connecting an LLM provider.
+description: >-
+  Deploy OpenClaw personal AI assistant to a new AWS EC2 instance. Use whenever
+  the user asks to "deploy openclaw on AWS", "install openclaw on EC2", "set up
+  a new openclaw server", "provision openclaw on free tier", "launch openclaw on
+  AWS", "new openclaw instance", or any similar phrasing involving deploying or
+  installing OpenClaw on AWS/EC2. This skill manages the full lifecycle:
+  provisioning a t4g.small free-tier arm64 instance in ap-southeast-2, installing
+  OpenClaw via npm, configuring the gateway daemon, and connecting an LLM provider.
 ---
 
 > **User-level skill** — Install by copying to `~/.claude/skills/openclaw-ec2-deploy/SKILL.md`.
