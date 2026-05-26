@@ -7,6 +7,10 @@
 
 set -euo pipefail
 
+# ── Resolve paths relative to this script ──────────────────
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BASE_DIR="$(dirname "$SCRIPT_DIR")"
+
 # ── Colours ────────────────────────────────────────────────
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'
 CYAN='\033[0;36m'; BOLD='\033[1m'; RESET='\033[0m'
@@ -20,16 +24,16 @@ REGION="${AWS_REGION:-ap-southeast-2}"
 INSTANCE_TYPE="${INSTANCE_TYPE:-t4g.small}"
 AMI_ID="${AMI_ID:-}"           # auto-resolved if blank (arm64)
 KEY_NAME="${KEY_NAME:-openclaw-key}"
-KEY_FILE="${KEY_FILE:-./openclaw-key.pem}"
+KEY_FILE="${KEY_FILE:-${BASE_DIR}/openclaw-key.pem}"
 SG_NAME="${SG_NAME:-openclaw-sg}"
 INSTANCE_NAME="${INSTANCE_NAME:-openclaw-agent}"
 VOLUME_SIZE="${VOLUME_SIZE:-30}"   # 30 GB = AWS free tier max
 MY_IP="${MY_IP:-}"             # auto-detected if blank
 
 # ── Load .env if present ────────────────────────────────────
-if [[ -f .env ]]; then
+if [[ -f "${BASE_DIR}/.env" ]]; then
   # shellcheck disable=SC1091
-  set -a; source .env; set +a
+  set -a; source "${BASE_DIR}/.env"; set +a
   info "Loaded .env"
 fi
 
@@ -112,7 +116,7 @@ if [[ -z "$SG_ID" || "$SG_ID" == "None" ]]; then
   info "Creating security group: $SG_NAME"
   SG_ID=$(aws ec2 create-security-group \
     --group-name "$SG_NAME" \
-    --description "OpenClaw Agent — SSH + gateway access" \
+    --description "OpenClaw Agent - SSH + gateway access" \
     --region "$REGION" \
     --query "GroupId" \
     --output text)
@@ -162,14 +166,14 @@ PUBLIC_IP=$(aws ec2 describe-instances \
 success "Instance ready: $PUBLIC_IP"
 
 # ── Save instance info ─────────────────────────────────────
-cat > .instance-info << EOF
+cat > "${BASE_DIR}/.instance-info" << EOF
 INSTANCE_ID=$INSTANCE_ID
 PUBLIC_IP=$PUBLIC_IP
 REGION=$REGION
 KEY_FILE=$KEY_FILE
 AGENT_NAME=$AGENT_NAME
 EOF
-success "Saved: .instance-info"
+success "Saved: ${BASE_DIR}/.instance-info"
 
 # ── Remote install ─────────────────────────────────────────
 info "Waiting 20s for SSH to become available..."
@@ -178,7 +182,7 @@ sleep 20
 SSH_OPTS=(-i "$KEY_FILE" -o StrictHostKeyChecking=no -o ConnectTimeout=15)
 
 info "Copying install script to instance..."
-scp "${SSH_OPTS[@]}" scripts/install-openclaw.sh ubuntu@"$PUBLIC_IP":/tmp/install-openclaw.sh
+scp "${SSH_OPTS[@]}" "${SCRIPT_DIR}/install-openclaw.sh" ubuntu@"$PUBLIC_IP":/tmp/install-openclaw.sh
 
 info "Running install script remotely (3–5 min)..."
 ssh "${SSH_OPTS[@]}" ubuntu@"$PUBLIC_IP" \
