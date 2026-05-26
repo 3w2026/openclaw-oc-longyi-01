@@ -1,0 +1,10 @@
+{
+  "agent": {
+    "model": "anthropic/claude-sonnet-4-6"
+  },
+  "auth": {
+    "anthropic": {
+      "apiKey": "sk-ant-..."
+    }
+  }
+}
